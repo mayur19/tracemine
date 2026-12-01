@@ -1,0 +1,109 @@
+{
+  "suite": "alignment",
+  "description": "Optimal alignment costs under the standard cost function (sync and silent moves cost 0, log-only and visible model-only moves cost 1). Every expected cost was worked out by hand and is cross-checked by the exhaustive checker in go test.",
+  "nets": {
+    "sequence": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 c: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "choice": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 c: p1 -> p2", "t4 d: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "parallel": {
+      "transitions": ["t1 a: p0 -> p1, p2", "t2 b: p1 -> p3", "t3 c: p2 -> p4", "t4 d: p3, p4 -> p5"],
+      "initial": ["p0"], "final": ["p5"]
+    },
+    "loop": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 c: p2 -> p1", "t4 d: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "skip": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 tau: p1 -> p2", "t4 c: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "silent-redo": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 tau: p2 -> p1", "t4 c: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "repeated-label": {
+      "transitions": ["t1 a: p0 -> p1", "t2 a: p1 -> p2", "t3 b: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "choice-in-parallel": {
+      "transitions": ["t1 a: p0 -> p1, p2", "t2 b: p1 -> p3", "t3 c: p1 -> p3", "t4 d: p2 -> p4", "t5 e: p3, p4 -> p5"],
+      "initial": ["p0"], "final": ["p5"]
+    },
+    "choice-loop": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 c: p1 -> p2", "t4 tau: p2 -> p1", "t5 d: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "parallel-three": {
+      "transitions": ["t1 a: p0 -> p1, p2, p3", "t2 b: p1 -> p4", "t3 c: p2 -> p5", "t4 d: p3 -> p6", "t5 e: p4, p5, p6 -> p7"],
+      "initial": ["p0"], "final": ["p7"]
+    },
+    "duplicate-choice": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p3", "t3 a: p0 -> p2", "t4 c: p2 -> p3"],
+      "initial": ["p0"], "final": ["p3"]
+    },
+    "silent-parallel": {
+      "transitions": ["t0 tau: p0 -> p1, p2", "t1 a: p1 -> p3", "t2 b: p2 -> p4", "t3 tau: p3, p4 -> p5"],
+      "initial": ["p0"], "final": ["p5"]
+    },
+    "long-sequence": {
+      "transitions": ["t1 a: p0 -> p1", "t2 b: p1 -> p2", "t3 c: p2 -> p3", "t4 d: p3 -> p4",
+                      "t5 e: p4 -> p5", "t6 f: p5 -> p6", "t7 g: p6 -> p7", "t8 h: p7 -> p8"],
+      "initial": ["p0"], "final": ["p8"]
+    }
+  },
+  "cases": [
+    {"id": "ALN-001", "net": "sequence", "trace": ["a","b","c"], "cost": 0, "why": "perfect fit"},
+    {"id": "ALN-002", "net": "sequence", "trace": ["a","c"], "cost": 1, "why": "model move on b"},
+    {"id": "ALN-003", "net": "sequence", "trace": ["a","b","b","c"], "cost": 1, "why": "log move on the second b"},
+    {"id": "ALN-004", "net": "sequence", "trace": ["c","b","a"], "cost": 4, "why": "LCS with abc is 1, so 3+3-2"},
+    {"id": "ALN-005", "net": "sequence", "trace": [], "cost": 3, "why": "empty trace, three model moves"},
+    {"id": "ALN-006", "net": "sequence", "trace": ["a","x","b","c"], "cost": 1, "why": "unknown activity x is a log move"},
+    {"id": "ALN-007", "net": "choice", "trace": ["a","c","d"], "cost": 0, "why": "takes the c branch"},
+    {"id": "ALN-008", "net": "choice", "trace": ["a","b","c","d"], "cost": 1, "why": "only one branch can be taken"},
+    {"id": "ALN-009", "net": "choice", "trace": ["a","d"], "cost": 1, "why": "model move on b or c"},
+    {"id": "ALN-010", "net": "choice", "trace": ["b","c"], "cost": 3, "why": "best LCS is 1 against abd or acd"},
+    {"id": "ALN-011", "net": "parallel", "trace": ["a","c","b","d"], "cost": 0, "why": "interleaving allowed"},
+    {"id": "ALN-012", "net": "parallel", "trace": ["a","b","d"], "cost": 1, "why": "model move on c"},
+    {"id": "ALN-013", "net": "parallel", "trace": ["d","c","b","a"], "cost": 4, "why": "LCS with acbd is 2 (c,b), so 4+4-4"},
+    {"id": "ALN-014", "net": "loop", "trace": ["a","b","c","b","d"], "cost": 0, "why": "one redo"},
+    {"id": "ALN-015", "net": "loop", "trace": ["a","b","c","d"], "cost": 1, "why": "either drop c or add a b"},
+    {"id": "ALN-016", "net": "loop", "trace": ["a","b","b","d"], "cost": 1, "why": "either drop a b or add c"},
+    {"id": "ALN-017", "net": "loop", "trace": ["a","b","c","b","c","b","c","b","d"], "cost": 0, "why": "three redos"},
+    {"id": "ALN-018", "net": "skip", "trace": ["a","c"], "cost": 0, "why": "silent skip of b"},
+    {"id": "ALN-019", "net": "skip", "trace": ["a","b","b","c"], "cost": 1, "why": "one b is a log move"},
+    {"id": "ALN-020", "net": "skip", "trace": [], "cost": 2, "why": "shortest run ac"},
+    {"id": "ALN-021", "net": "silent-redo", "trace": ["a","b","b","b","c"], "cost": 0, "why": "silent redo twice"},
+    {"id": "ALN-022", "net": "silent-redo", "trace": ["a","c"], "cost": 1, "why": "b is mandatory"},
+    {"id": "ALN-023", "net": "silent-redo", "trace": ["b","b"], "cost": 2, "why": "align with abbc: model moves a and c"},
+    {"id": "ALN-024", "net": "repeated-label", "trace": ["a","b"], "cost": 1, "why": "one a missing"},
+    {"id": "ALN-025", "net": "repeated-label", "trace": ["b","a","a"], "cost": 2, "why": "LCS with aab is 2"},
+    {"id": "ALN-026", "net": "choice-in-parallel", "trace": ["a","d","c","e"], "cost": 0, "why": "d before the choice is allowed"},
+    {"id": "ALN-027", "net": "choice-in-parallel", "trace": ["a","b","c","d","e"], "cost": 1, "why": "b and c exclude each other"},
+    {"id": "ALN-028", "net": "choice-in-parallel", "trace": ["e","d","c","b","a"], "cost": 5, "why": "best LCS is 2 (d,c against adce), so 5+4-4"},
+    {"id": "ALN-029", "net": "choice-in-parallel", "trace": ["x","y","z"], "cost": 7, "why": "three log moves plus a four-step run"},
+    {"id": "ALN-030", "net": "loop", "trace": ["a","d"], "cost": 1, "why": "model move on b"},
+    {"id": "ALN-031", "net": "loop", "trace": ["b","c","b","c","b"], "cost": 2, "why": "align with abcbcbd: model moves a and d"},
+    {"id": "ALN-032", "net": "choice-loop", "trace": ["a","b","c","c","b","d"], "cost": 0, "why": "four iterations"},
+    {"id": "ALN-033", "net": "choice-loop", "trace": ["a","d"], "cost": 1, "why": "at least one b or c"},
+    {"id": "ALN-034", "net": "choice-loop", "trace": ["a","b","x","c","d"], "cost": 1, "why": "x is a log move"},
+    {"id": "ALN-035", "net": "parallel-three", "trace": ["a","d","c","b","e"], "cost": 0, "why": "any order of b, c, d"},
+    {"id": "ALN-036", "net": "parallel-three", "trace": ["a","b","c","e"], "cost": 1, "why": "model move on d"},
+    {"id": "ALN-037", "net": "parallel-three", "trace": ["a","b","b","c","d","e"], "cost": 1, "why": "second b is a log move"},
+    {"id": "ALN-038", "net": "parallel-three", "trace": ["e","d","c","b","a"], "cost": 4, "why": "LCS 3 (d,c,b against adcbe), so 5+5-6"},
+    {"id": "ALN-039", "net": "duplicate-choice", "trace": ["a","c"], "cost": 0, "why": "second a branch"},
+    {"id": "ALN-040", "net": "duplicate-choice", "trace": ["a","b","c"], "cost": 1, "why": "b and c exclude each other"},
+    {"id": "ALN-041", "net": "duplicate-choice", "trace": ["c"], "cost": 1, "why": "model move on a"},
+    {"id": "ALN-042", "net": "silent-parallel", "trace": ["b","a"], "cost": 0, "why": "silent split and join"},
+    {"id": "ALN-043", "net": "silent-parallel", "trace": ["a","a"], "cost": 2, "why": "one log move, one model move on b"},
+    {"id": "ALN-044", "net": "silent-parallel", "trace": [], "cost": 2, "why": "two model moves"},
+    {"id": "ALN-045", "net": "long-sequence", "trace": ["a","b","c","d","e","f","g","h"], "cost": 0, "why": "perfect fit"},
+    {"id": "ALN-046", "net": "long-sequence", "trace": ["h","g","f","e","d","c","b","a"], "cost": 14, "why": "reversed, LCS 1, so 8+8-2"},
+    {"id": "ALN-047", "net": "long-sequence", "trace": ["a","c","e","g"], "cost": 4, "why": "four model moves"},
+    {"id": "ALN-048", "net": "long-sequence", "trace": ["b","a","d","c","f","e","h","g"], "cost": 8, "why": "pairwise swapped, LCS 4, so 8+8-8"}
+  ]
+}
