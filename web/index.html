@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracemine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Tracemine</h1>
+    <nav>
+      <button data-view="map" class="active">Process map</button>
+      <button data-view="variants">Variants</button>
+      <button data-view="conformance" disabled title="Coming with T-1011">Conformance</button>
+      <button data-view="analytics" disabled title="Coming with T-1013">Analytics</button>
+    </nav>
+    <span id="summary"></span>
+  </header>
+  <main>
+    <section id="map" class="view">
+      <canvas id="dfg"></canvas>
+    </section>
+    <section id="variants" class="view hidden">
+      <table id="variant-table"><thead><tr><th>#</th><th>Cases</th><th>Activities</th></tr></thead><tbody></tbody></table>
+    </section>
+    <p id="error" class="hidden"></p>
+  </main>
+  <script type="module" src="dist/main.js"></script>
+</body>
+</html>
